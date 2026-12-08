@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f7f8fc">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="PinTrack">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>PinTrack — Bowling Tracker</title>
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--ink:#182235;--muted:#718096;--line:#e8ecf3;--blue:#356df3;--blue2:#eaf0ff;--green:#159b72;--shadow:0 8px 28px rgba(29,48,83,.07)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding-bottom:calc(88px + env(safe-area-inset-bottom))}
+header{padding:24px 20px 16px;display:flex;align-items:center;justify-content:space-between;max-width:760px;margin:auto}
+.brand{display:flex;align-items:center;gap:11px}.logo{width:42px;height:42px;border-radius:14px;background:var(--blue);display:grid;place-items:center;color:white;font-size:23px;box-shadow:0 6px 15px #356df344}
+h1{font-size:22px;margin:0;letter-spacing:-.5px}.sub{color:var(--muted);font-size:12px;margin-top:3px}
+main{max-width:760px;margin:auto;padding:0 16px}.welcome{padding:12px 4px 18px}.eyebrow{font-size:11px;font-weight:800;letter-spacing:1.3px;color:var(--blue);text-transform:uppercase}.welcome h2{font-size:27px;line-height:1.12;margin:7px 0}.welcome p{margin:0;color:var(--muted);font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:4px 0 18px}.stat{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:14px 12px;box-shadow:var(--shadow)}.stat .num{font-size:25px;font-weight:800;letter-spacing:-.8px}.stat .lbl{font-size:11px;color:var(--muted);margin-top:3px}
+.section-head{display:flex;align-items:center;justify-content:space-between;margin:20px 2px 10px}.section-head h3{font-size:16px;margin:0}.muted{color:var(--muted);font-size:12px}
+.primary{background:var(--blue);color:#fff;border:0;border-radius:13px;padding:13px 17px;font-weight:750;font-size:14px;cursor:pointer;box-shadow:0 5px 13px #356df333}.secondary{background:var(--blue2);color:var(--blue);border:0;border-radius:12px;padding:10px 13px;font-weight:700;cursor:pointer}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:var(--shadow);margin-bottom:12px}
+.empty{text-align:center;padding:28px 16px}.empty .emoji{font-size:34px}.empty h3{margin:9px 0 5px}.empty p{font-size:13px;color:var(--muted);margin:0 0 15px}
+.game{display:flex;align-items:center;gap:12px}.score{background:var(--blue2);color:var(--blue);border-radius:13px;min-width:58px;height:58px;display:grid;place-items:center;font-size:22px;font-weight:850}.game-info{flex:1;min-width:0}.game-info strong{display:block;font-size:14px}.game-info span{display:block;color:var(--muted);font-size:12px;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+nav{position:fixed;bottom:0;left:0;right:0;background:#ffffffed;backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:9px 12px calc(9px + env(safe-area-inset-bottom));display:flex;justify-content:center;gap:8px;z-index:5}nav button{border:0;background:transparent;color:var(--muted);font-size:11px;font-weight:700;padding:7px 17px;border-radius:12px;cursor:pointer}nav button.active{background:var(--blue2);color:var(--blue)}nav .ico{font-size:18px;display:block;margin-bottom:3px}
+.view{display:none}.view.active{display:block}
+label{display:block;font-size:12px;font-weight:700;color:#526078;margin:12px 0 6px}input,select,textarea{width:100%;border:1px solid var(--line);background:#fbfcff;border-radius:11px;padding:12px;font:inherit;font-size:15px;color:var(--ink);outline:none}input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px #356df31a}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.form-actions{display:flex;gap:9px;margin-top:18px}.form-actions>*{flex:1}
+.list-row{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}.list-row:last-child{border-bottom:0}.danger{color:#d64b4b;background:#fff0f0;border:0;border-radius:10px;padding:8px 10px;font-weight:700}
+.hidden{display:none!important}.notice{background:#f0f5ff;border:1px solid #dce7ff;color:#405987;border-radius:13px;padding:12px;font-size:12px;line-height:1.45;margin-bottom:12px}
+@media(min-width:600px){.stats{gap:14px}.stat{padding:18px}.welcome h2{font-size:32px}}
+</style>
+</head>
+<body>
+<header><div class="brand"><div class="logo">🎳</div><div><h1>PinTrack</h1><div class="sub">Your bowling, your stats.</div></div></div><div class="muted" id="today"></div></header>
+<main>
+<section class="view active" id="home">
+ <div class="welcome"><div class="eyebrow">Your bowling dashboard</div><h2>Ready to roll?</h2><p>Track every game, watch your average grow, and keep your bowling history in one place.</p></div>
+ <div class="stats"><div class="stat"><div class="num" id="avg">—</div><div class="lbl">Current average</div></div><div class="stat"><div class="num" id="high">—</div><div class="lbl">High game</div></div><div class="stat"><div class="num" id="total">0</div><div class="lbl">Games bowled</div></div></div>
+ <button class="primary" style="width:100%" onclick="show('add')">＋ &nbsp; Add a game</button>
+ <div class="section-head"><h3>Recent games</h3><span class="muted" id="recentCount">0 games</span></div>
+ <div id="recent"></div>
+</section>
+<section class="view" id="add">
+ <div class="section-head"><h3>Record a game</h3><span class="muted">Manual entry</span></div>
+ <div class="notice">Enter the final score shown on your center's scoring monitor. Automatic score-screen importing isn't enabled yet, so manual entry works at Sheridan Lanes, AMF, and anywhere else.</div>
+ <form class="card" id="gameForm">
+  <label for="score">Final score</label><input id="score" type="number" min="0" max="300" inputmode="numeric" placeholder="Example: 187" required>
+  <div class="grid2"><div><label for="center">Bowling center</label><input id="center" list="centers" placeholder="Sheridan Lanes"><datalist id="centers"><option>Sheridan Lanes</option><option>AMF</option></datalist></div><div><label for="date">Date</label><input id="date" type="date" required></div></div>
+  <div class="grid2"><div><label for="ball">Strike ball</label><input id="ball" placeholder="Ball used"></div><div><label for="lane">Lane</label><input id="lane" placeholder="Optional" inputmode="numeric"></div></div>
+  <label for="style">Notes on conditions</label><textarea id="notes" rows="2" placeholder="Oil condition, line played, how the ball reacted…"></textarea>
+  <div class="form-actions"><button type="button" class="secondary" onclick="show('home')">Cancel</button><button class="primary" type="submit">Save game</button></div>
+ </form>
+</section>
+<section class="view" id="history">
+ <div class="section-head"><h3>Game history</h3><span class="muted" id="historyCount"></span></div><div id="historyList"></div>
+</section>
+<section class="view" id="stats">
+ <div class="section-head"><h3>Your statistics</h3></div>
+ <div class="stats"><div class="stat"><div class="num" id="statAvg">—</div><div class="lbl">Average</div></div><div class="stat"><div class="num" id="statHigh">—</div><div class="lbl">High game</div></div><div class="stat"><div class="num" id="statLow">—</div><div class="lbl">Low game</div></div></div>
+ <div class="card"><div class="section-head" style="margin-top:0"><h3>Recent score trend</h3></div><div id="trend" class="muted">Add games to see your score trend.</div></div>
+ <div class="card"><h3 style="margin:0 0 8px;font-size:15px">Bowling profile</h3><label for="bowlingHand">Bowling style</label><select id="bowlingHand"><option>Two-handed</option><option>One-handed right</option><option>One-handed left</option></select><label for="weight">Ball weight</label><select id="weight"><option>14 lb</option><option>15 lb</option><option>13 lb</option><option>16 lb</option><option>12 lb</option></select><button class="primary" style="width:100%;margin-top:14px" onclick="saveProfile()">Save profile</button></div>
+ <div class="card"><h3 style="font-size:15px;margin:0 0 6px">Your data</h3><p class="muted">Your games and profile are saved on this device in your browser. They are not uploaded to an account or shared.</p><button class="secondary" onclick="exportData()">Export my data</button></div>
+</section>
+</main>
+<nav><button class="active" data-view="home" onclick="show('home')"><span class="ico">⌂</span>Home</button><button data-view="add" onclick="show('add')"><span class="ico">＋</span>Add game</button><button data-view="history" onclick="show('history')"><span class="ico">▤</span>History</button><button data-view="stats" onclick="show('stats')"><span class="ico">▥</span>Stats</button></nav>
+<script>
+const KEY='pintrack-v1';
+let state=JSON.parse(localStorage.getItem(KEY)||'{"games":[],"profile":{"style":"Two-handed","weight":"14 lb"}}');
+const $=id=>document.getElementById(id);
+function persist(){localStorage.setItem(KEY,JSON.stringify(state));render()}
+function show(view){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===view));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===view));if(view==='add'&&!$('date').value)$('date').value=new Date().toISOString().slice(0,10);window.scrollTo(0,0)}
+function average(){return state.games.length?Math.round(state.games.reduce((a,g)=>a+g.score,0)/state.games.length):null}
+function gameCard(g){return `<div class="card game"><div class="score">${g.score}</div><div class="game-info"><strong>${esc(g.center||'Bowling game')}</strong><span>${new Date(g.date+'T12:00:00').toLocaleDateString()}${g.ball?' · '+esc(g.ball):''}${g.lane?' · Lane '+esc(g.lane):''}</span>${g.notes?`<span>${esc(g.notes)}</span>`:''}</div><button class="danger" onclick="deleteGame('${g.id}')">×</button></div>`}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function render(){
+ const games=[...state.games].sort((a,b)=>b.date.localeCompare(a.date)||b.created-a.created),avg=average(),high=state.games.length?Math.max(...state.games.map(g=>g.score)):null,low=state.games.length?Math.min(...state.games.map(g=>g.score)):null;
+ $('avg').textContent=avg??'—';$('high').textContent=high??'—';$('total').textContent=state.games.length;$('recentCount').textContent=state.games.length+' games';
+ $('recent').innerHTML=games.length?games.slice(0,4).map(gameCard).join(''):`<div class="card empty"><div class="emoji">🎳</div><h3>No games yet</h3><p>Your bowling journey starts with your first saved score.</p><button class="secondary" onclick="show('add')">Record your first game</button></div>`;
+ $('historyCount').textContent=games.length+' total';$('historyList').innerHTML=games.length?games.map(gameCard).join(''):`<div class="card empty"><p>Your saved games will appear here.</p></div>`;
+ $('statAvg').textContent=avg??'—';$('statHigh').textContent=high??'—';$('statLow').textContent=low??'—';
+ const recent=games.slice(0,8).reverse();$('trend').innerHTML=recent.length?recent.map(g=>`<div class="list-row"><span>${new Date(g.date+'T12:00:00').toLocaleDateString()}</span><strong>${g.score}</strong></div>`).join(''):'Add games to see your score trend.';
+ $('bowlingHand').value=state.profile.style;$('weight').value=state.profile.weight;
+}
+$('gameForm').addEventListener('submit',e=>{e.preventDefault();const score=Number($('score').value);if(!Number.isInteger(score)||score<0||score>300){alert('Enter a score from 0 to 300.');return}state.games.push({id:Date.now().toString(36),score,center:$('center').value.trim(),date:$('date').value,ball:$('ball').value.trim(),lane:$('lane').value.trim(),notes:$('notes').value.trim(),created:Date.now()});e.target.reset();persist();show('home')});
+function deleteGame(id){if(confirm('Delete this game from your history?')){state.games=state.games.filter(g=>g.id!==id);persist()}}
+function saveProfile(){state.profile={style:$('bowlingHand').value,weight:$('weight').value};persist();alert('Profile saved!')}
+function exportData(){const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='pintrack-data.json';a.click();URL.revokeObjectURL(url)}
+$('today').textContent=new Date().toLocaleDateString(undefined,{month:'short',day:'numeric'});render();
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script>
+</body></html>
+{
+  "name": "PinTrack \u2014 Bowling Tracker",
+  "short_name": "PinTrack",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f6f7fb",
+  "theme_color": "#f7f8fc",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
+# PinTrack — iPhone-ready bowling tracker
+
+## What's included
+- Mobile-first light design
+- Add and save final game scores (0–300)
+- Sheridan Lanes / AMF quick suggestions
+- Date, ball, lane, and oil/line notes
+- Average, high/low game, recent scores, history
+- Two-handed bowling profile and ball weight
+- Local-device storage and JSON data export
+- PWA manifest, icons, and offline service worker
+
+## Publish it for iPhone
+This folder must be hosted at an HTTPS address before iPhone installation. A simple free option is GitHub Pages:
+1. Sign in to GitHub and create a new **public** repository named `pintrack`.
+2. Upload all files in this folder to the repository root (not the containing folder).
+3. In repository Settings → Pages, choose **Deploy from a branch**, branch `main`, folder `/ (root)`, then Save.
+4. Wait for GitHub Pages to provide the HTTPS website address.
+5. On iPhone, open that address in Safari → Share → Add to Home Screen → turn on Open as Web App → Add.
+
+## Important
+Games are stored locally in the browser on the device. They do not sync between devices. Export your data from the Stats tab periodically. Automatic import from bowling-center scoring monitors is not implemented; manual final-score entry is included.
+
+const CACHE='pintrack-cache-v1';const FILES=['./','./index.html','./manifest.json','./icon-192.png','./icon-512.png'];self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES))));self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k))))));self.addEventListener('fetch',e=>e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request))));
